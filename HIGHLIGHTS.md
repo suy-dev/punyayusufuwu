@@ -1,6 +1,6 @@
 # Highlights — QC, Structural Calculation & Technical Justification
 
-Muhammad Yusuf (Suy) · Civil/Structural Engineer · QC Inspector
+Suy · Civil/Structural Engineer · QC Inspector
 BEng Universitas Trisakti · MEng (Structural/Geotechnical) Universiti Teknologi Malaysia · SKK BNSP Ahli Muda Teknik Bangunan Gedung
 
 > Client names, project codes, drawing/NCR numbers and test values that identify a project are removed or generalised.

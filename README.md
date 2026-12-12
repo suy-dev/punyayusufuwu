@@ -1,4 +1,4 @@
-# Muhammad Yusuf — Structural Engineering & QC Portfolio
+# Punya Suy: structural engineering & QC portfolio
 
 Civil/structural engineer and QC inspector. I design and check RC, steel and temporary works, and I run document-gated QC on site: ITPs with numeric, clause-referenced criteria, SOR → NCR escalation, and technical justifications that tie every deviation to a governing standard.
 
