@@ -31,6 +31,15 @@ a svg{flex:none;width:22px;height:22px;transition:transform .25s cubic-bezier(.2
 a:active{opacity:.6}
 a:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:6px}
 @media(prefers-reduced-motion:reduce){a,a svg{transition:none}}
+.lock{border-bottom:1.5px solid var(--ink);padding:14px 4px}
+.lock form{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.lock b{display:flex;align-items:center;gap:10px;font-weight:700;font-variation-settings:"wdth" 110;font-size:clamp(20px,2.6vw,28px);letter-spacing:-.02em;margin-right:auto}
+.lock b svg{width:20px;height:20px;flex:none}
+.lock input{flex:1 1 180px;max-width:280px;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--ink);border-radius:8px;background:transparent;color:inherit}
+.lock button{font:700 16px/1 Archivo,system-ui,sans-serif;padding:12px 16px;border:1.5px solid var(--ink);border-radius:8px;background:var(--ink);color:var(--paper);cursor:pointer}
+.lock button:active{transform:scale(.97)}
+.lock input:focus-visible,.lock button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.lock small{display:block;width:100%;min-height:1.5em;color:var(--hot);font-size:15px}
 </style>
 </head>
 <body>
@@ -40,13 +49,9 @@ a:focus-visible{outline:3px solid var(--hot);outline-offset:2px;border-radius:6p
 </main>
 <script>
 {
-const tools=[
-  ['QC Butuh Ini','https://suy-dev.github.io/gayaqcnyasuy/'],
-  ['Survey Point Viewer','https://suy-dev.github.io/topoosuy/'],
-  ['GeoCalc','https://suy-dev.github.io/tanahsuy/'],
-  ['SolidCalc FEM 3D','https://suy-dev.github.io/FEAsuy/'],
-  ['SteelCalc.id','https://steelcalc.id']
-];
+// Link alat teknik disimpan teracak (AES-GCM, kunci dari kata sandi lewat PBKDF2). Tidak ada kata sandi atau link alat di sini.
+const LOCKED='kunci-v1.eyJvcGVuIjpbXSwicyI6IkZ4dVRYSEJIanVKWHl4Y01MNk1oMVE9PSIsImkiOiJueFF0a2theHllcGtsT1FiIiwiYyI6InhLRm51b2RQcDlhSkI4ZHRLY0svZmNHejVXYWlURFlIOWE4MWx5UHI3alRrMXE4NjlNSUc5VkRtZnNRWTdKSE8xVU9COVNzQlFQTFF4bWd2NzhKWFhZUlNrQnFabXpjZS9jcXlQbWFWeFBqdUVGZEpuYmVndW1nVTgzZkdSOE1OYy9aK2FNMWFyNzlmLzV4MGhxUWNreWI0a1dOZTZNOVhQQVZzT1Z3d1ZhbHZkZEhtbmJQTHkyaHRVazU1N3c4Nm91S3FudThCUEVlejRsVkdVNVBTN1VxeFA0UHZkYUZYakE2amZyS3lCYnV6NklBcHdLUFhmOEhiYklFSDFLZjVIYk0vc0QvYml3UmQwdlkvZ0ovZVQvZlVYWlI2VGxjQkVDanFndUhyNm1Gcmx1djFPZHBOekFvU2NkK3hkOWVRcmdrTGRNOD0ifQ=='; // diisi kode "kunci-v1." dari halaman pembantu
+const OPEN_TOOLS={'SteelCalc.id':'https://steelcalc.id'};
 const webs=[
   ['Vertex','https://suy-dev.github.io/vertex/'],
   ['Habitus','https://suy-dev.github.io/cala/'],
@@ -58,8 +63,27 @@ const webs=[
   ['LearnForge','https://suy-dev.github.io/learnforge/']
 ];
 const arrow='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
-const row=(cls)=>([n,u],i)=>`<li${i===0&&cls?` class="${cls}"`:''}><a href="${u}"><span>${n}</span>${arrow}</a></li>`;
-document.getElementById('links').innerHTML=tools.map(row('')).join('')+webs.map(row('gap')).join('');
+const padlock='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const row=(cls)=>([n,u],i)=>`<li${i===0&&cls?` class="${cls}"`:''}><a href="${esc(u)}"><span>${esc(n)}</span>${arrow}</a></li>`;
+const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+let pack=null;try{if(LOCKED)pack=JSON.parse(atob(LOCKED.replace(/^kunci-v1\./,'')))}catch(e){}
+const openTools=Object.entries(OPEN_TOOLS);
+const ul=document.getElementById('links');
+const lockRow=pack?`<li class="lock"><form id="unlock"><b>${padlock}Alat teknik</b><input id="pw" type="password" autocomplete="current-password" aria-label="Kata sandi" placeholder="Kata sandi"><button>Buka</button><small id="err" role="status"></small></form></li>`:'';
+const draw=(tools)=>{ul.innerHTML=(tools?tools.map(row('')).join(''):lockRow)+openTools.map(row('')).join('')+webs.map(row('gap')).join('')};
+draw(null);
+const form=document.getElementById('unlock');
+if(form)form.onsubmit=async(e)=>{
+  e.preventDefault();const pw=form.pw.value,err=document.getElementById('err');err.textContent='';
+  try{
+    const enc=new TextEncoder();
+    const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+    const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:ub(pack.s),iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub(pack.i)},key,ub(pack.c));
+    draw(JSON.parse(new TextDecoder().decode(plain)));
+  }catch(x){err.textContent='Kata sandinya belum pas.';form.pw.select()}
+};
 }
 </script>
 </body>
